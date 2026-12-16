@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from .media import signed_media_url
+
 from .models import (Alert, Attendance, DailySummary, Issue, Material, MaterialBudget, MaterialUsage, Report, Site,
                      Stage, TaskProgress, Worker)
 
@@ -85,6 +87,7 @@ class ReportSerializer(serializers.ModelSerializer):
     materials = MaterialUsageSerializer(many=True, read_only=True)
     attendance = AttendanceSerializer(many=True, read_only=True)
     issues = IssueSerializer(many=True, read_only=True)
+    media_file = serializers.SerializerMethodField()
 
     class Meta:
         model = Report
@@ -92,6 +95,9 @@ class ReportSerializer(serializers.ModelSerializer):
                   "raw_text", "transcript", "image_description", "media_file", "ai_summary", "error",
                   "tasks", "materials", "attendance", "issues"]
         read_only_fields = [f for f in fields if f not in ("site", "report_date")]
+
+    def get_media_file(self, report):
+        return signed_media_url(report.media_file)
 
 
 class AlertSerializer(serializers.ModelSerializer):

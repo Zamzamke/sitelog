@@ -184,12 +184,29 @@ Authenticate with `POST /api/auth/token/` (`username`, `password`), then send `A
 
 ## Going to production
 
+### Deploying on Render
+
+The repo includes a `Dockerfile` (builds the dashboard and the Django app into one image), `start.sh` (runs
+Gunicorn plus a Celery worker and scheduler in the same container, sharing one disk for photos and voice notes) and a
+`render.yaml` Blueprint that creates the web service, a PostgreSQL database and Redis.
+
+1. In the Render dashboard: **New > Blueprint**, connect GitHub and pick this repo.
+2. Fill in the secrets it asks for (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, WhatsApp keys; leave the WhatsApp ones
+   empty until you're ready) and click **Apply**.
+3. When the deploy is live, open the service's **Shell** tab and create your login:
+   `python manage.py createsuperuser`. (Don't run `seed_demo` on a public server: its password is in this README.)
+4. The app is at `https://<service-name>.onrender.com`; the admin at `/admin/`, the WhatsApp webhook at `/whatsapp/webhook/`.
+
+Every push to `main` redeploys automatically; migrations run before each deploy.
+
+### Checklist
+
 - Run with real background workers so the webhook answers Meta quickly:
   set `CELERY_TASK_ALWAYS_EAGER=false`, run Redis, then
   `celery -A config worker -l info` and `celery -A config beat -l info`.
 - Use MySQL or Postgres (`DATABASE_URL`), `DJANGO_DEBUG=false`, a real `DJANGO_SECRET_KEY`, and HTTPS.
-- Site photos and voice notes are client data. Store them in private storage (for example S3 with signed URLs),
-  not in a public media folder.
+- Site photos and voice notes are client data. The API only hands out signed links that expire after 6 hours
+  (`core/media.py`); for multiple servers, move them to private object storage (for example S3).
 - Kenya's Data Protection Act applies, because you hold workers' phone numbers, voice recordings and photos. Check your
   registration obligations with the ODPC, sign a data processing agreement with each client, and tell workers
   how their data is used.
