@@ -110,8 +110,15 @@ python manage.py runserver
 # terminal 2 – frontend
 cd frontend
 npm install
-npm run dev                          # http://localhost:5173  (user demo / demo1234)
+npm run dev                          # http://localhost:5173  (sign in as demo / demo1234)
 ```
+
+The site has three parts: a public landing page at `/`, sign-in and sign-up at `/login` and `/signup`, and the
+dashboard under `/app`. Signing up creates a user and a new company. The new owner is taken to **Sites & workers**
+(`/app/setup`) to add their sites and the WhatsApp numbers of the people who report from them. Sign-in and sign-up
+are rate-limited per IP (`THROTTLE_AUTH`, default `10/minute`), and AI questions per user (`THROTTLE_ASK`, default
+`30/hour`). New companies have no owner WhatsApp number, so their daily summary appears in the dashboard only;
+set `owner_phone` in the admin to send it on WhatsApp.
 
 In development, Vite forwards `/api` and `/media` to Django, so you don't need any CORS setup. For production, run
 `npm run build` and serve `frontend/dist/` from the same domain as the API (for example with Nginx), or set

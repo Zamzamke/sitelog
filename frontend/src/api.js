@@ -49,3 +49,9 @@ export async function login(username, password) {
   setToken(data.token);
   return data.token;
 }
+
+export async function signup(fields) {
+  const data = await api("/auth/signup/", { method: "POST", body: fields });
+  setToken(data.token);
+  return data.token;
+}

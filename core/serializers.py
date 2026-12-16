@@ -1,9 +1,8 @@
 from rest_framework import serializers
 
 from .media import signed_media_url
-
 from .models import (Alert, Attendance, DailySummary, Issue, Material, MaterialBudget, MaterialUsage, Report, Site,
-                     Stage, TaskProgress, Worker)
+                     Stage, TaskProgress, Worker, normalize_phone)
 
 
 class StageSerializer(serializers.ModelSerializer):
@@ -37,6 +36,16 @@ class WorkerSerializer(serializers.ModelSerializer):
     class Meta:
         model = Worker
         fields = ["id", "name", "phone", "role", "default_site", "is_active"]
+        extra_kwargs = {"phone": {"validators": []}}  # checked below, after normalising the number
+
+    def validate_phone(self, value):
+        phone = normalize_phone(value)
+        if len(phone) < 9:
+            raise serializers.ValidationError("Enter a full phone number, e.g. 0712 345 678 or 254712345678.")
+        clash = Worker.objects.filter(phone=phone).exclude(pk=getattr(self.instance, "pk", None))
+        if clash.exists():
+            raise serializers.ValidationError("This number is already registered to a worker.")
+        return phone
 
 
 class MaterialSerializer(serializers.ModelSerializer):

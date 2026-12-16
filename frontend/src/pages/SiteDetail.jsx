@@ -19,7 +19,7 @@ export default function SiteDetail() {
     <>
       <div className="page-head">
         <div>
-          <div className="small"><Link to="/">← All sites</Link></div>
+          <div className="small"><Link to="/app">← All sites</Link></div>
           <h1 style={{ marginTop: 4 }}>{s.name}</h1>
           <p>{[s.location, s.client_name && `Client: ${s.client_name}`, s.planned_end_date && `Due ${fmtDate(s.planned_end_date, { day: "numeric", month: "short", year: "numeric" })}`].filter(Boolean).join(" · ")}</p>
         </div>

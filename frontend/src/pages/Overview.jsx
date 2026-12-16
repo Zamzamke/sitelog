@@ -12,6 +12,7 @@ export default function Overview() {
   if (dash.loading && !dash.data) return <Loading />;
   if (dash.error) return <ErrorBox error={dash.error} onRetry={dash.reload} />;
   const d = dash.data;
+  if (!d.sites.length) return <GettingStarted company={d.company} />;
   const reported = d.sites.filter((s) => s.reported_today).length;
   const workers = d.sites.reduce((n, s) => n + (s.workers_today || 0), 0);
   const openIssues = d.sites.reduce((n, s) => n + s.open_issues, 0);
@@ -29,16 +30,16 @@ export default function Overview() {
           <h1>Good {greeting()}</h1>
           <p>{fmtDate(d.date, { weekday: "long", day: "numeric", month: "long" })} · {d.company}</p>
         </div>
-        <Link className="btn" to="/ask">Ask about your sites →</Link>
+        <Link className="btn" to="/app/ask">Ask about your sites →</Link>
       </div>
 
       <div className="stats">
         <Stat label="Sites reported today" value={`${reported} / ${d.sites.length}`}
           sub={reported < d.sites.length ? `${d.sites.length - reported} still to report` : "All sites in"} />
         <Stat label="Workers on site today" value={workers || "—"} sub="from today's reports" />
-        <Stat label="Open issues" value={openIssues} sub={<Link to="/issues">View issues</Link>} />
+        <Stat label="Open issues" value={openIssues} sub={<Link to="/app/issues">View issues</Link>} />
         <Stat label="Reports to check" value={d.reports_needing_review}
-          sub={d.reports_needing_review ? <Link to="/review">Open review queue</Link> : "Nothing to check"} />
+          sub={d.reports_needing_review ? <Link to="/app/review">Open review queue</Link> : "Nothing to check"} />
       </div>
 
       <div className="grid grid-3" style={{ marginBottom: 16 }}>
@@ -58,7 +59,7 @@ export default function Overview() {
         </div>
 
         <div className="card">
-          <div className="card-head"><h2>Needs your attention</h2><Link className="small" to="/alerts">All alerts</Link></div>
+          <div className="card-head"><h2>Needs your attention</h2><Link className="small" to="/app/alerts">All alerts</Link></div>
           {d.unacknowledged_alerts.length ? (
             <div className="list">
               {d.unacknowledged_alerts.map((a) => (
@@ -78,6 +79,29 @@ export default function Overview() {
   );
 }
 
+function GettingStarted({ company }) {
+  return (
+    <>
+      <div className="page-head">
+        <div>
+          <h1>Welcome to SiteLog</h1>
+          <p>{company}</p>
+        </div>
+      </div>
+      <div className="card getting-started">
+        <h2>Let's get your first site reporting</h2>
+        <ol>
+          <li><b>Add your sites:</b> the projects you want daily reports from.</li>
+          <li><b>Add who reports:</b> the foremen or supervisors, with their WhatsApp numbers.</li>
+          <li><b>They send a voice note, text or photo</b> after work. It shows up here as progress, materials,
+            attendance and issues.</li>
+        </ol>
+        <Link className="btn btn-primary" to="/app/setup">Add your first site →</Link>
+      </div>
+    </>
+  );
+}
+
 function Stat({ label, value, sub }) {
   return (
     <div className="card stat">
@@ -90,7 +114,7 @@ function Stat({ label, value, sub }) {
 
 function SiteCard({ site: s }) {
   return (
-    <Link to={`/sites/${s.id}`} className="card site-card">
+    <Link to={`/app/sites/${s.id}`} className="card site-card">
       <div className="row spread">
         <h2>{s.name}</h2>
         {s.reported_today ? <Badge tone="good">Reported</Badge> : <Badge tone="serious" icon="⏱">No report yet</Badge>}

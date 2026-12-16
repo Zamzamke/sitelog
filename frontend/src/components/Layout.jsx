@@ -20,12 +20,13 @@ export default function Layout({ onLogout }) {
           <img className="brand-mark" src="/favicon.svg" alt="" />
           SiteLog
         </div>
-        <NavLink to="/" end>Overview</NavLink>
-        <NavLink to="/alerts">Alerts {alerts > 0 && <span className="nav-count">{alerts}</span>}</NavLink>
-        <NavLink to="/review">Review queue {review > 0 && <span className="nav-count">{review}</span>}</NavLink>
-        <NavLink to="/issues">Issues</NavLink>
-        <NavLink to="/summaries">Daily summaries</NavLink>
-        <NavLink to="/ask">Ask your sites</NavLink>
+        <NavLink to="/app" end>Overview</NavLink>
+        <NavLink to="/app/alerts">Alerts {alerts > 0 && <span className="nav-count">{alerts}</span>}</NavLink>
+        <NavLink to="/app/review">Review queue {review > 0 && <span className="nav-count">{review}</span>}</NavLink>
+        <NavLink to="/app/issues">Issues</NavLink>
+        <NavLink to="/app/summaries">Daily summaries</NavLink>
+        <NavLink to="/app/ask">Ask your sites</NavLink>
+        <NavLink to="/app/setup">Sites &amp; workers</NavLink>
         <div className="nav-foot">
           <div style={{ color: "#fff", fontWeight: 600 }}>{data?.company || " "}</div>
           <button onClick={onLogout}>Sign out</button>

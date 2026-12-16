@@ -4,13 +4,14 @@ from datetime import date, timedelta
 from django.db.models import Sum
 from django.utils import timezone
 from rest_framework import mixins, status, viewsets
-from rest_framework.decorators import action, api_view
+from rest_framework.decorators import action, api_view, throttle_classes
 from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.response import Response
 
 from ai.llm import LLMError
 
 from . import serializers as s
+from .accounts import AskThrottle
 from .models import (Alert, Attendance, Company, DailySummary, Issue, Material, MaterialBudget, MaterialUsage, Report,
                      Site, TaskProgress, Worker)
 from .services.alerts import material_used_total
@@ -235,6 +236,7 @@ def dashboard(request):
 
 
 @api_view(["POST"])
+@throttle_classes([AskThrottle])
 def ask(request):
     """Ask a plain-language question about the company's sites. Body: {"question": "...", "days": 30}"""
     from .services.qa import answer_question

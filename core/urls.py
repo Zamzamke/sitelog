@@ -1,8 +1,7 @@
 from django.urls import include, path
-from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
 
-from . import views
+from . import accounts, views
 
 router = DefaultRouter()
 router.register("sites", views.SiteViewSet, basename="site")
@@ -15,7 +14,9 @@ router.register("alerts", views.AlertViewSet, basename="alert")
 router.register("summaries", views.DailySummaryViewSet, basename="summary")
 
 urlpatterns = [
-    path("auth/token/", obtain_auth_token, name="api-token"),
+    path("auth/token/", accounts.SignIn.as_view(), name="api-token"),
+    path("auth/signup/", accounts.signup, name="api-signup"),
+    path("auth/me/", accounts.me, name="api-me"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("ask/", views.ask, name="ask"),
     path("", include(router.urls)),

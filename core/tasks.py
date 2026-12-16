@@ -30,7 +30,8 @@ def send_due_daily_summaries():
         if DailySummary.objects.filter(company=company, date=now.date(), sent_at__isnull=False).exists():
             continue
         try:
-            send_summary(create_summary(company, now.date(), regenerate=True))
+            # Without an owner phone nothing is sent, so build the summary once instead of on every run.
+            send_summary(create_summary(company, now.date(), regenerate=bool(company.owner_phone)))
             sent += 1
         except Exception:
             logger.exception("Daily summary failed for %s", company)

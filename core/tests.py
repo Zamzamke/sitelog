@@ -318,3 +318,61 @@ class ApiTests(Base):
     def test_phone_normalised(self):
         self.api.post("/api/workers/", {"name": "New", "phone": "0711 222 333"}, format="json")
         self.assertTrue(Worker.objects.filter(phone="254711222333").exists())
+
+
+class AccountTests(TestCase):
+    def setUp(self):
+        from django.core.cache import cache
+        cache.clear()  # throttle counters
+        self.api = APIClient()
+
+    def signup(self, **over):
+        body = {"name": "Amina Otieno", "email": "Amina@Example.com", "password": "strong-pass-9081",
+                "company_name": "Otieno Contractors"} | over
+        return self.api.post("/api/auth/signup/", body, format="json")
+
+    def test_signup_creates_user_company_and_token(self):
+        res = self.signup()
+        self.assertEqual(res.status_code, 201, res.data)
+        user = get_user_model().objects.get(username="amina@example.com")
+        self.assertFalse(user.is_staff)
+        self.assertEqual(Company.objects.get(members=user).name, "Otieno Contractors")
+        self.api.credentials(HTTP_AUTHORIZATION="Token " + res.data["token"])
+        me = self.api.get("/api/auth/me/").data
+        self.assertEqual(me["company"], "Otieno Contractors")
+        self.assertEqual(self.api.get("/api/dashboard/").data["sites"], [])
+
+    def test_sign_in_with_email_any_case(self):
+        self.signup()
+        res = self.api.post("/api/auth/token/", {"username": " AMINA@example.com ", "password": "strong-pass-9081"},
+                            format="json")
+        self.assertEqual(res.status_code, 200)
+        bad = self.api.post("/api/auth/token/", {"username": "amina@example.com", "password": "nope"}, format="json")
+        self.assertEqual(bad.status_code, 400)
+
+    def test_duplicate_email_and_weak_password_rejected(self):
+        self.signup()
+        self.assertIn("email", self.signup(email="amina@example.com").data)
+        self.assertIn("password", self.signup(email="b@example.com", password="123").data)
+
+    def test_new_company_sees_only_its_own_data_and_can_add_sites_and_workers(self):
+        other = Company.objects.create(name="Someone Else")
+        Site.objects.create(company=other, name="Secret Site")
+        Worker.objects.create(company=other, name="Taken", phone="254711000111")
+        self.api.credentials(HTTP_AUTHORIZATION="Token " + self.signup().data["token"])
+        self.assertEqual(self.api.get("/api/sites/").data["count"], 0)
+
+        site = self.api.post("/api/sites/", {"name": "Juja Flats", "location": "Juja"}, format="json")
+        self.assertEqual(site.status_code, 201, site.data)
+        w = self.api.post("/api/workers/", {"name": "Otieno", "phone": "0722 000 111", "default_site": site.data["id"]},
+                          format="json")
+        self.assertEqual(w.status_code, 201, w.data)
+        self.assertEqual(w.data["phone"], "254722000111")
+        clash = self.api.post("/api/workers/", {"name": "X", "phone": "0711000111"}, format="json")
+        self.assertEqual(clash.status_code, 400)
+        self.assertIn("phone", clash.data)
+
+    def test_sign_in_is_rate_limited(self):
+        codes = [self.api.post("/api/auth/token/", {"username": "x", "password": "y"}, format="json").status_code
+                 for _ in range(12)]
+        self.assertEqual(codes[-1], 429)
