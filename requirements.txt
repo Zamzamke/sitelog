@@ -1,0 +1,12 @@
+Django>=6.1,<6.2
+djangorestframework>=3.18,<4
+dj-database-url>=3.1
+python-dotenv>=1.2
+requests>=2.34
+celery>=5.7,<6
+redis>=8.2
+anthropic>=2.21
+openai>=3.71
+# Uncomment the driver for your production database:
+# mysqlclient>=2.2
+# psycopg[binary]>=3.2

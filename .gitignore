@@ -1,0 +1,11 @@
+.env
+*.sqlite3
+media/
+staticfiles/
+__pycache__/
+*.pyc
+.venv/
+venv/
+celerybeat-schedule*
+frontend/node_modules/
+frontend/dist/
